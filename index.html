@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merdaneli kırıcı simülatörü</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f3,#16191c);--panel:light-dark(#d5dbe0,#22272b);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#4a535b,#9ba5ad);--line:light-dark(#b4bcc3,#3a4147);--red:#e8251a;--steel:light-dark(#8a949c,#6c757c);--card:light-dark(#fff,#1d2124);--clay:#c97b58}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,4.6vw,46px)}h2{font-size:clamp(22px,3.2vw,30px)}h3{font-size:16px}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;border-radius:4px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0c0d0e;color:#f2f4f5;padding:30px 0 26px}
+header p{max-width:74ch;margin:12px 0 0;opacity:.9}
+#find{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin-top:14px;max-width:80ch}
+.hs{font-size:13px;color:#c9d0d5;margin-top:10px}
+</style>
+<header>
+<div class="w">
+<h1>Merdaneli kırıcı simülatörü</h1>
+<p>Ekstrüderden çıkıp mikrodalgada kurutulmuş silindirik kil çubukları, elle çevrilen iki merdane arasından tek tek geçiyor. Her çubuğun çapı, boyu, açısı ve dayanımı farklı. Kırılan parçalar bant üst sınırı, alt sınırı ve tavaya ayrılıyor, üstte kalan tekrar kırılıyor. İlk geçiş geniş aralıkla, sonraki geçişler son aralıkla yapılıyor. Mekanizmanın her parçası numaralı.</p>
+<div id="find">Aralık taraması hesaplanıyor…</div>
+<div class="hs">Temsilî model: parametreler tipik değerlerdir, ilk deneme sonuçlarıyla kalibre edilmelidir.</div>
+</div>
+</header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;padding:24px 0}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.views{grid-template-columns:minmax(0,1fr)}}
+.cv{background:var(--card);border-radius:6px;padding:6px;position:relative}
+.cv canvas{width:100%;aspect-ratio:440/540;display:block}
+.cv .t{font-size:13px;font-weight:600;color:var(--mut);padding:2px 6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.bar label{display:flex;gap:6px;align-items:center;font-size:14px}
+.bar input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.stats div{background:var(--card);padding:8px 10px}
+.stats b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:22px;line-height:1.15}
+.stats span{font-size:12.5px;color:var(--mut)}
+.stats .hi b{color:var(--red)}
+.split{display:flex;height:26px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:10px}
+.split i{display:block;height:100%}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--c)}
+.parts{columns:2;column-gap:18px;font-size:13.5px;margin:14px 0 0;padding:0;list-style:none}
+.parts li{break-inside:avoid;padding:2px 0}.parts b{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;text-align:center;line-height:22px;margin-right:6px}
+</style>
+<section class="w">
+<div class="top">
+<div>
+<div class="views">
+<div class="cv"><div class="t">Yan kesit: besleme, kırma, eleme</div><canvas id="cS" aria-label="Kırıcının yan kesiti"></canvas></div>
+<div class="cv"><div class="t">Tahrik tarafı: dişliler, kol, volan</div><canvas id="cD" aria-label="Tahrik tarafı uç görünüşü"></canvas></div>
+</div>
+<div class="bar">
+<button id="run">Başlat</button><button id="pause" class="alt">Duraklat</button><button id="rst" class="alt">Sıfırla</button>
+<label>Hız <select id="spd"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option><option value="40">40×</option></select></label>
+<label><input type="checkbox" id="lbl" checked> Parça numaraları</label>
+</div>
+<ul class="parts" id="parts"></ul>
+</div>
+<div>
+<div class="stats" id="st"></div>
+<div class="split" id="sp"></div>
+<div class="leg"><span style="--c:var(--ink)">ürün (bant)</span><span style="--c:var(--steel)">tekrar kırılacak</span><span style="--c:var(--red)">kayıp</span><span style="--c:#e0a040">kavranamadı</span></div>
+<div id="log" style="font-size:13px;color:var(--mut);margin-top:10px;min-height:3em"></div>
+</div>
+</div>
+</section>
+
+<style>
+.ctl{background:var(--panel);padding:26px 0}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:14px}
+.grp{background:var(--card);border-radius:6px;padding:12px 14px}
+.grp h3{margin-bottom:6px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;margin:4px 0}
+.f span{font-size:14px}.f output{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.f input{grid-column:1/-1;width:100%;height:36px;accent-color:var(--red)}
+.pre{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<section class="ctl">
+<div class="w">
+<h2>Ayarlar</h2>
+<div class="pre"><button id="pDef" class="alt">Önerilen tasarım</button><button id="pNar" class="alt">Dar aralık (1,8 mm)</button><button id="pOne" class="alt">Ön kırmasız</button><button id="pWeak" class="alt">Zayıf yay</button><button id="pSmall" class="alt">Küçük merdane (Ø100)</button></div>
+<div class="groups" id="groups"></div>
+</div>
+</section>
+
+<style>
+.res{padding:28px 0}
+.charts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:14px}
+@media(max-width:820px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts svg{width:100%;height:300px;display:block;background:var(--card);border-radius:6px}
+#prog{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:12.5px}
+tr.cur td{font-weight:600;background:light-dark(#fff3f0,#2a1a18)}
+.scroll{overflow-x:auto}
+</style>
+<section class="res">
+<div class="w">
+<h2>Aralığa göre sonuçlar</h2>
+<p style="max-width:74ch;margin:8px 0 0">Mevcut ayarlarla son aralık, bant üst sınırının 0,5 ile 1,2 katı arasında taranıyor (ilk geçiş aralığı sabit). Her nokta için 3 ayrı rastgele numune partisi baştan sona kırılıyor. Gölge, partiler arasındaki en düşük ve en yüksek verimi gösteriyor.</p>
+<div id="prog"></div>
+<div class="charts"><svg id="ch1" aria-label="Aralığa göre verim"></svg><svg id="ch2" aria-label="Aralığa göre kol kuvveti"></svg></div>
+<div class="scroll"><table><thead><tr><th>Aralık</th><th>Bant verimi</th><th>Kayıp (alt sınır altı)</th><th>Toz &lt;0,5 mm</th><th>Geçiş</th><th>Kol kuvveti ort. / %95</th><th>Yay açılan çubuk</th><th>1 kg ürün için numune</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</section>
+
+<style>
+.notes{padding:10px 0 46px}.notes li{margin:5px 0;max-width:82ch;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<section class="notes">
+<div class="w">
+<details><summary>Model özeti</summary>
+<ul>
+<li>Her çubuk ayrı modelleniyor: çap ve boy düzgün dağılımlı, merdane eksenine açısı rastgele, çekme dayanımı Weibull dağılımlı.</li>
+<li>Kavrama: çubuk çapı d ≤ (D(1−cos α)+s)/cos α, α = arctan μ olmalı. Aksi hâlde çubuk merdane üstünde kayar ve "kavranamadı" sayılır.</li>
+<li>Kırma kuvveti, silindirin çapsal basma (Brazilian) bağıntısından: F = σ·π·d·L<sub>t</sub>/2. Temas boyu L<sub>t</sub> = L·|cos θ| + l<sub>c</sub>·|sin θ|, l<sub>c</sub> = √(R·(d−s)). Kırık parçalar için F = 1,2·σ·x².</li>
+<li>Yay: F yay ön yükünü aşarsa aralık (F−P<sub>0</sub>)/k kadar açılır. Açılan aralık tane boyunu geçerse tane kırılmadan geçer.</li>
+<li>Kırılan tanenin kütlesi 30 eşit paya bölünüyor. Her payın boyu B(r) = φ·r<sup>γ</sup> + (1−φ)·r<sup>4</sup> kütle dağılımından (tabakalı örnekleme ile), 1,12·s<sub>etkin</sub> referansına göre çekiliyor. Kütle korunuyor, 0,5 mm altı toz sayılıyor.</li>
+<li>Kol kuvveti: toplam merdane torku T = F·l<sub>c</sub>, kol torku T/(i·η), η = 0,9. Volan bu tepeleri yumuşatır. Grafikteki "ortalama" çubuk başına ortalama tepe kuvveti, "%95" çubukların %95'inin altında kaldığı tepe değeridir (volansız).</li>
+<li>İlk geçiş, "ilk geçiş aralığı" sıfırdan ve son aralıktan büyükse o aralıkla yapılıyor (ön kırma). Dar son aralıkta kalın çubuklar kavranamadığı için bu gerekli. Bir parti, üstte kalan %1'in altına inene kadar veya en fazla 6 geçiş kırılıyor. Ayrıntılı açıklama ve kullanım şablonu simülasyon raporunda.</li>
+</ul>
+</details>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PARTS=['Merdane (2)','Mil (2)','Rulman yatağı UCP 207 (4)','Kızak ve hareketli yatak taşıyıcısı','Aralık ayar cıvatası M16×1,5','Tabak yay paketi','Merdane dişli çifti 1:1','Redüktör dişli çifti 18/63','Kol','Volan','Huni ve koruma ızgarası','Fırça','Şase','Muhafaza ve toz emiş ağzı','Elek seti (5 / 2,5 mm / tava)'];
+$('parts').innerHTML=PARTS.map((p,i)=>`<li><b>${i+1}</b>${p}</li>`).join('');
+
+/* parameters */
+const DEF={s:2.2,s1:5,P0:5,D:150,mu:.3,ks:5,i:3.5,arm:300,dmin:5,dmax:10,Lmin:10,Lmax:40,sig:3,wm:6,rho:1.6,low:.5,top:2.5,batch:200,rate:2,rpm:40,phi:.35,gam:1.1};
+const SPEC=[
+['Kırıcı ayarı',[['s','Merdane aralığı (son)',.8,6,.1,'mm'],['s1','İlk geçiş aralığı (ön kırma)',0,8,.5,'mm'],['P0','Yay ön yükü (toplam)',.5,12,.5,'kN'],['ks','Yay rijitliği',1,20,1,'kN/mm']]],
+['Tasarım',[['D','Merdane çapı',100,250,10,'mm'],['mu','Sürtünme katsayısı μ',.15,.5,.01,''],['i','Redüksiyon oranı',1,6,.5,':1'],['arm','Kol boyu',150,450,10,'mm']]],
+['Numune',[['dmin','Çubuk çapı en küçük',3,10,.5,'mm'],['dmax','Çubuk çapı en büyük',5,14,.5,'mm'],['Lmin','Çubuk boyu en kısa',5,40,1,'mm'],['Lmax','Çubuk boyu en uzun',10,80,1,'mm'],['sig','Çekme dayanımı (ortanca)',.5,15,.5,'MPa'],['wm','Weibull modülü',3,20,1,''],['rho','Yoğunluk',1.2,2.6,.1,'g/cm³']]],
+['Hedef ve çalıştırma',[['low','Bant alt sınırı',.25,3,.25,'mm'],['top','Bant üst sınırı',1,8,.5,'mm'],['batch','Parti kütlesi',50,1000,50,'g'],['rate','Besleme',.5,6,.5,'çubuk/sn'],['rpm','Kol hızı',10,90,5,'d/dk']]],
+['Kırılma fonksiyonu',[['phi','φ (ince payı)',.1,.7,.05,''],['gam','γ (ince eğimi)',.5,2,.05,'']]]];
+let P={...DEF};try{const s=JSON.parse(localStorage.getItem('merdane-sim-v2')||'null');if(s)P={...DEF,...s}}catch(e){}
+const fmt=(v,st)=>{const d=st<.1?2:st<1?1:0;return v.toFixed(d).replace('.',',')};
+$('groups').innerHTML=SPEC.map(([g,fs])=>`<div class="grp"><h3>${g}</h3>${fs.map(([k,n,a,b,st,u])=>`<label class="f"><span>${n}</span><output id="o_${k}"></output><input type="range" id="i_${k}" min="${a}" max="${b}" step="${st}"></label>`).join('')}</div>`).join('');
+const allF=SPEC.flatMap(g=>g[1]);
+function syncUI(){for(const [k,,,,st,u] of allF){$('i_'+k).value=P[k];$('o_'+k).textContent=fmt(+P[k],st)+(u?' '+u:'')}}
+syncUI();
+const save=()=>{try{localStorage.setItem('merdane-sim-v2',JSON.stringify(P))}catch(e){}};
+let sweepT=null;
+for(const [k,,,,st,u] of allF){const el=$('i_'+k);el.oninput=()=>{P[k]=+el.value;$('o_'+k).textContent=fmt(P[k],st)+(u?' '+u:'');if(k==='dmax'&&P.dmax<P.dmin){P.dmin=P.dmax;syncUI()}if(k==='dmin'&&P.dmin>P.dmax){P.dmax=P.dmin;syncUI()}if(k==='Lmax'&&P.Lmax<P.Lmin){P.Lmin=P.Lmax;syncUI()}if(k==='top'&&P.top<=P.low){P.low=Math.max(1,P.top-.5);syncUI()}drawAll()};
+el.onchange=()=>{save();reset();clearTimeout(sweepT);sweepT=setTimeout(sweep,150)}}
+const preset=o=>{P={...DEF,...o};syncUI();save();reset();sweep()};
+$('pDef').onclick=()=>preset({});$('pNar').onclick=()=>preset({s:1.8});$('pOne').onclick=()=>preset({s1:0});$('pWeak').onclick=()=>preset({P0:1,ks:1});$('pSmall').onclick=()=>preset({D:100});
+
+/* engine */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function invTable(p){const B=r=>p.phi*r**p.gam+(1-p.phi)*r**4,T=[];for(let k=0;k<=200;k++){const u=k/200;let a=0,b=1;for(let it=0;it<30;it++){const m=(a+b)/2;B(m)<u?a=m:b=m}T.push((a+b)/2)}return u=>{const x=u*200,k=Math.min(199,Math.floor(x));return T[k]+(T[k+1]-T[k])*(x-k)}}
+const nipMax=(p,s)=>{const c=Math.cos(Math.atan(p.mu));return(p.D*(1-c)+s)/c};
+function makeEngine(p,seed){const r=rng(seed),inv=invTable(p),R=p.D/2;
+const sigma=()=>p.sig*Math.pow(-Math.log(1-r()),1/p.wm)/Math.pow(Math.LN2,1/p.wm);
+const newRod=()=>{const d=p.dmin+(p.dmax-p.dmin)*r(),L=p.Lmin+(p.Lmax-p.Lmin)*r(),th=r()*Math.PI/2;return{t:'rod',d,L,th,m:Math.PI*d*d/4*L*p.rho*1e-3}};
+const gm=x=>.5*x**3*p.rho*1e-3;
+function crush(it,s=p.s){const f=it.t==='rod'?it.d:it.x;
+if(f>nipMax(p,s))return{st:'slip',f};
+if(f<=s)return{st:'pass',f};
+const sg=sigma(),lc=Math.sqrt(R*(f-s));let F;
+if(it.t==='rod'){const Lt=Math.min(it.L,it.L*Math.abs(Math.cos(it.th))+lc*Math.abs(Math.sin(it.th)));F=sg*Math.PI*it.d*Lt/2}else F=1.2*sg*f*f;
+let open=Math.max(0,F/1000-p.P0)/p.ks,se=s+open;
+if(se>=f){const Fs=(p.P0+(f-s)*p.ks)*1000;return{st:'spring',f,F:Fs,open:f-s,T:Fs*lc/1000}}
+const T=F*lc/1000,ref=Math.min(f,1.12*se),K=30,mc=it.m/K;const fr=[];let dust=0;
+const dth=Math.min(.5,p.low);for(let k=0;k<K;k++){const x=inv((k+r())/K)*ref;if(x<dth)dust+=mc;else fr.push([x,mc])}
+return{st:'crush',f,F,open,T,fr,dust,lc}}
+return{newRod,crush,gm}}
+const binQ=q=>{const M=new Map();for(const o of q){if(o.t==='rod'){M.set(M.size+'r'+Math.random(),o);continue}const k=Math.round(Math.log(o.x)*25);const b=M.get(k);if(b){b.x=(b.x*b.m+o.x*o.m)/(b.m+o.m);b.m+=o.m}else M.set(k,{t:'g',x:o.x,m:o.m})}return[...M.values()]};
+const gapOf=(p,pass)=>pass===1&&p.s1>p.s?p.s1:p.s;
+const handle=(p,T)=>T/(p.i*.9)/(p.arm/1000);
+function runBatch(p,seed){const e=makeEngine(p,seed);let q=[],mass=0;while(mass<p.batch){const o=e.newRod();q.push(o);mass+=o.m}
+const res={feed:mass,prod:0,loss:0,dust:0,slip:0,over:0,passes:0,forces:[],spring:0,rods:q.length};
+for(let pass=1;pass<=6&&q.length;pass++){res.passes=pass;const nq=[];
+const gp=gapOf(p,pass);for(const it of q){const c=e.crush(it,gp);
+const sieve=(x,m)=>{if(x>p.top)nq.push({t:'g',x,m});else if(x>=p.low)res.prod+=m;else{res.loss+=m;if(x<.5)res.dust+=m}};
+if(c.st==='slip'){res.slip+=it.m;continue}
+if(c.st==='pass'||c.st==='spring'){if(c.st==='spring'){res.spring++;if(it.t==='rod')res.forces.push(handle(p,c.T))}sieve(c.f,it.m);continue}
+if(it.t==='rod')res.forces.push(handle(p,c.T));res.loss+=c.dust;res.dust+=c.dust;for(const [x,m] of c.fr)sieve(x,m)}
+q=binQ(nq);const om=q.reduce((a,o)=>a+o.m,0);if(om<.01*res.feed){res.prod+=0;res.over=om;q=[];break}res.over=om}
+const fs=res.forces.slice().sort((a,b)=>a-b);res.fMean=fs.length?fs.reduce((a,b)=>a+b,0)/fs.length:0;res.f95=fs.length?fs[Math.floor(.95*(fs.length-1))]:0;return res}
+
+/* sweep */
+let SW=null;
+function sweep(){const gs=[],g0=Math.max(.5,Math.round(P.top*5)/10),g1=Math.round(P.top*12)/10;for(let g=g0;g<=g1+1e-6;g+=.1)gs.push(+g.toFixed(1));if(!gs.some(g=>Math.abs(g-P.s)<1e-6))gs.push(+P.s.toFixed(1));gs.sort((a,b)=>a-b);
+const out=[];let k=0;const p0={...P};const tok={};SW={busy:tok};$('prog').textContent='Tarama: %0';
+const step=()=>{if(SW.busy!==tok)return;const t0=performance.now();while(k<gs.length&&performance.now()-t0<30){const g=gs[k],rs=[1,2,3].map(sd=>runBatch({...p0,s:g},sd*7919+Math.round(g*100)));
+const y=rs.map(r=>r.prod/r.feed*100),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+out.push({g,y:av(y),ymin:Math.min(...y),ymax:Math.max(...y),loss:av(rs.map(r=>r.loss/r.feed*100)),dust:av(rs.map(r=>r.dust/r.feed*100)),slip:av(rs.map(r=>r.slip/r.feed*100)),pass:av(rs.map(r=>r.passes)),fm:av(rs.map(r=>r.fMean)),f95:av(rs.map(r=>r.f95)),spr:av(rs.map(r=>r.spring)),rods:av(rs.map(r=>r.rods))});k++}
+$('prog').textContent=k<gs.length?'Tarama: %'+Math.round(k/gs.length*100):'';
+if(k<gs.length)setTimeout(step,0);else{SW={pts:out,p:p0};finish()}};step()}
+const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',','),f0=v=>Math.round(v).toString();
+function finish(){const pts=SW.pts,best=pts.reduce((a,b)=>b.y>a.y?b:a),cur=pts.find(q=>Math.abs(q.g-P.s)<1e-6);
+$('find').textContent=`Bu ayarlarla en yüksek bant verimi ${f1(best.g)} mm aralıkta %${f1(best.y)}. `+(cur?`Seçili ${f1(cur.g)} mm aralıkta verim %${f1(cur.y)}, kayıp %${f1(cur.loss)}, ortalama kol kuvveti ${f0(cur.fm)} N.`:'');
+$('tb').innerHTML=pts.filter((q,i)=>Math.abs(q.g*2-Math.round(q.g*2))<1e-6||q===cur||q===best).map(q=>`<tr class="${q===cur?'cur':''}"><td>${f1(q.g)} mm${q===best?' (en iyi)':''}</td><td>%${f1(q.y)}</td><td>%${f1(q.loss)}</td><td>%${f1(q.dust)}</td><td>${f1(q.pass)}</td><td>${f0(q.fm)} / ${f0(q.f95)} N</td><td>${f1(q.spr)} / ${f0(q.rods)}</td><td>${f0(1000/(q.y/100))} g</td></tr>`).join('');
+drawCharts()}
+function axes(sv,W,H,l,r,t,b,x0,x1,y0,y1,yl,xl){const X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>t+(1-(y-y0)/(y1-y0))*(H-t-b);let o='';
+const ys=[];const st=(y1-y0)/4;for(let k=0;k<=4;k++)ys.push(y0+k*st);
+ys.forEach(y=>{o+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${Math.round(y)}</text>`});
+for(let x=Math.ceil(x0*2)/2;x<=x1+1e-6;x+=.5)o+=`<text x="${X(x)}" y="${H-b+16}" text-anchor="middle" font-size="12" fill="var(--mut)">${String(x).replace('.',',')}</text>`;
+o+=`<text x="${(W+l)/2}" y="${H-5}" text-anchor="middle" font-size="12" fill="var(--mut)">${xl}</text><text x="8" y="14" font-size="12" fill="var(--mut)">${yl}</text>`;return{X,Y,o}}
+function drawCharts(){if(!SW||!SW.pts)return;const pts=SW.pts,x0=pts[0].g,x1=pts[pts.length-1].g;
+{const sv=$('ch1'),W=sv.clientWidth,H=sv.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const a=axes(sv,W,H,40,16,24,38,x0,x1,0,100,'% (besleme kütlesine göre)','merdane aralığı (mm)');let o=a.o;
+o+=`<path d="M${pts.map(q=>a.X(q.g)+','+a.Y(q.ymax)).join('L')}L${pts.slice().reverse().map(q=>a.X(q.g)+','+a.Y(q.ymin)).join('L')}Z" fill="var(--ink)" opacity=".12"/>`;
+const ln=(k,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${pts.map(q=>a.X(q.g).toFixed(1)+','+a.Y(q[k]).toFixed(1)).join(' ')}"/>`;
+o+=ln('y','var(--ink)',2.6)+ln('loss','var(--red)',2)+ln('dust','#8a949c',2)+(pts.some(q=>q.slip>.1)?ln('slip','#c98a20',2):'');
+const best=pts.reduce((p,q)=>q.y>p.y?q:p);o+=`<circle cx="${a.X(best.g)}" cy="${a.Y(best.y)}" r="5" fill="var(--ink)"/><text x="${a.X(best.g)}" y="${a.Y(best.y)-10}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">en iyi ${f1(best.g)} mm</text>`;
+const cx=a.X(P.s);if(P.s>=x0&&P.s<=x1)o+=`<line x1="${cx}" x2="${cx}" y1="24" y2="${H-38}" stroke="var(--red)" stroke-dasharray="4 3"/>`;
+const lab=(k,c,n,first)=>{const q=first?pts[0]:pts[pts.length-1];return`<text x="${first?a.X(q.g)+4:a.X(q.g)-2}" y="${a.Y(q[k])-7}" text-anchor="${first?'start':'end'}" font-size="12.5" font-weight="600" fill="${c}" paint-order="stroke" stroke="var(--card)" stroke-width="3">${n}</text>`};
+o+=lab('y','var(--ink)','bant verimi')+lab('loss','var(--red)','kayıp <'+fmt(P.low,.25)+' mm')+lab('dust','#8a949c','toz <0,5 mm')+(pts.some(q=>q.slip>.1)?lab('slip','#c98a20','kavranamadı',1):'');sv.innerHTML=o}
+{const sv=$('ch2'),W=sv.clientWidth,H=sv.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const mx=Math.max(50,...pts.map(q=>q.f95))*1.15,ym=Math.ceil(mx/40)*40;const a=axes(sv,W,H,44,16,24,38,x0,x1,0,ym,'kol kuvveti (N)','merdane aralığı (mm)');let o=a.o;
+const ln=(k,c,w,da)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" ${da?'stroke-dasharray="6 4"':''} points="${pts.map(q=>a.X(q.g).toFixed(1)+','+a.Y(q[k]).toFixed(1)).join(' ')}"/>`;
+o+=ln('f95','var(--red)',2,1)+ln('fm','var(--ink)',2.6);const q=pts[pts.length-1],X1=a.X(q.g)-2;
+o+=`<text x="${X1}" y="${a.Y(q.f95)-8}" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--red)" paint-order="stroke" stroke="var(--card)" stroke-width="3">tepe (%95, volansız)</text><text x="${X1}" y="${a.Y(q.fm)-8}" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="3">ortalama</text>`;
+const cx=a.X(P.s);if(P.s>=x0&&P.s<=x1)o+=`<line x1="${cx}" x2="${cx}" y1="24" y2="${H-38}" stroke="var(--red)" stroke-dasharray="4 3"/>`;sv.innerHTML=o}}
+const chRO=new ResizeObserver(drawCharts);chRO.observe($('ch1'));
+
+/* live animation state */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S=null;
+function reset(){const e=makeEngine(P,(Math.random()*1e9)|0);let q=[],mass=0;while(mass<P.batch){const o=e.newRod();q.push(o);mass+=o.m}
+S={e,queue:q,next:[],feed:mass,prod:0,loss:0,dust:0,slip:0,pass:1,t:0,crank:0,spawnT:0,falling:[],sprites:[],cur:null,open:0,Fdisp:0,hEma:0,hPeak:0,running:false,done:false,msg:'Hazır. Başlat ile ilk partiyi kır.',springN:0,crushN:0,trays:[0,0,0]};
+stats();drawAll()}
+function stats(){if(!S)return;const over=S.next.reduce((a,o)=>a+o.m,0)+S.queue.reduce((a,o)=>a+o.m,0)*(S.pass>1?1:0),y=S.prod/S.feed*100;
+const c=[[f1(S.prod)+' g','ürün (bant)'],[f1(S.loss)+' g','kayıp <'+fmt(P.low,.25)+' mm'],['%'+f1(y),'bant verimi'],[S.pass+'. geçiş','geçiş'],[f1(gapOf(P,S.pass)+S.open)+' mm','anlık aralık'],[f0(S.hEma)+' N','kol kuvveti (volanlı)'],[f0(S.hPeak)+' N','en yüksek tepe'],[S.springN,'yay açılması'],[f1(S.t)+' sn','geçen süre']];
+$('st').innerHTML=c.map((v,i)=>`<div class="${i===2?'hi':''}"><b>${v[0]}</b><span>${v[1]}</span></div>`).join('');
+const pend=S.queue.reduce((a,o)=>a+o.m,0)+S.next.reduce((a,o)=>a+o.m,0)+(S.cur?S.cur.m:0);
+$('sp').innerHTML=[[S.prod,'var(--ink)'],[pend,'var(--steel)'],[S.loss,'var(--red)'],[S.slip,'#e0a040']].map(([v,c])=>`<i style="width:${v/S.feed*100}%;background:${c}"></i>`).join('');
+$('log').textContent=S.msg}
+
+/* drawing */
+const cS=$('cS'),cD=$('cD'),gS=cS.getContext('2d'),gD=cD.getContext('2d');
+let dpr=1;function fit(){dpr=window.devicePixelRatio||1;for(const c of [cS,cD]){const w=c.clientWidth,h=c.clientHeight;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}drawAll()}
+const cvRO=new ResizeObserver(fit);cvRO.observe(cS);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);const CC={};let CCk='';
+const css=n=>{const k=document.documentElement.dataset.theme+'|'+matchMedia('(prefers-color-scheme: dark)').matches;if(k!==CCk){for(const q in CC)delete CC[q];CCk=k}if(!(n in CC)){probe.style.color=`var(${n})`;CC[n]=getComputedStyle(probe).color||'#888'}return CC[n]};
+new MutationObserver(()=>drawAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function tag(g,n,x,y,tx,ty){if(!$('lbl').checked)return;g.strokeStyle=css('--mut');g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(tx,ty);g.stroke();g.fillStyle=css('--ink');g.beginPath();g.arc(tx,ty,9,0,7);g.fill();g.fillStyle=css('--card');g.font='600 10px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,tx,ty+.5)}
+function gear(g,cx,cy,r,z,a,fill){const m=2*r/z,ro=r+m,ri=r-1.25*m;g.beginPath();for(let k=0;k<z;k++){const b=a+k*2*Math.PI/z,h=Math.PI/z;const pts=[[ri,b-h*.55],[ro,b-h*.25],[ro,b+h*.25],[ri,b+h*.55]];pts.forEach(([rr,aa],j)=>{const x=cx+rr*Math.cos(aa),y=cy+rr*Math.sin(aa);k===0&&j===0?g.moveTo(x,y):g.lineTo(x,y)})}g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=css('--ink');g.lineWidth=1;g.stroke();g.beginPath();g.arc(cx,cy,Math.max(3,r*.18),0,7);g.fillStyle=css('--card');g.fill();g.stroke();
+g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+ri*.8*Math.cos(a),cy+ri*.8*Math.sin(a));g.stroke()}
+function geom(){const R=P.D/2,cx=220,ry=255,open=S?S.open:0,gs=gapOf(P,S?S.pass:1),gapV=gs+open,xL=cx-R-gs/2,xR=cx+R+gs/2+open*4;return{R,cx,ry,xL,xR,gapV,hb:ry-R-14,ht:ry-R-150,sv:ry+R+78}}
+function drawSide(){const g=gS,W=cS.width,H=cS.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const sc=W/440;g.setTransform(sc,0,0,sc,0,0);
+const G=geom(),{R,cx,ry,xL,xR}=G,ink=css('--ink'),steel=css('--steel'),mut=css('--mut'),card=css('--card'),line=css('--line');
+const fx0=Math.max(8,cx-2*R-40),fx1=Math.min(432,cx+2*R+70);
+/* frame 13 */g.fillStyle=line;g.fillRect(fx0,ry-R-22,8,2*R+44);g.fillRect(fx1-8,ry-R-22,8,2*R+44);g.fillRect(fx0,ry+R+22,fx1-fx0,7);g.fillRect(fx0+6,ry+R+29,6,G.sv+130-(ry+R+29));g.fillRect(fx1-12,ry+R+29,6,G.sv+130-(ry+R+29));
+/* cover 14 */g.setLineDash([5,4]);g.strokeStyle=mut;g.lineWidth=1.2;g.strokeRect(fx0+12,G.hb-6,fx1-fx0-24,ry+R+14-(G.hb-6));g.setLineDash([]);g.beginPath();g.arc(fx1-34,G.hb-6,9,Math.PI,0);g.stroke();
+/* bearings 3 */for(const x of [xL,xR]){g.setLineDash([3,3]);g.strokeStyle=mut;g.strokeRect(x-38,ry-24,76,48);g.setLineDash([])}
+/* slide 4 */g.fillStyle=steel;g.fillRect(cx+12,ry+28,fx1-cx-20,5);g.fillRect(xR-40,ry+20,80,8);
+/* spring 6 + screw 5 */const sx0=xR+40,sx1=fx1-8;g.strokeStyle=ink;g.lineWidth=1.6;g.beginPath();const n=8;for(let k=0;k<=n;k++){const x=sx0+(sx1-sx0)*k/n;g.moveTo(x,ry-12);g.lineTo(x+(sx1-sx0)/n*.5,ry);g.lineTo(x,ry+12)}g.stroke();
+g.strokeStyle=mut;g.lineWidth=3;g.beginPath();g.moveTo(xR+38,ry);g.lineTo(fx1+6,ry);g.stroke();g.fillStyle=ink;g.fillRect(fx1,ry-7,8,14);
+/* rolls 1, shafts 2 */const ang=S?S.crank/P.i:0;for(const [x,s] of [[xL,1],[xR,-1]]){g.beginPath();g.arc(x,ry,R,0,7);g.fillStyle=steel;g.fill();g.strokeStyle=ink;g.lineWidth=2;g.stroke();
+for(let k=0;k<6;k++){const a=s*ang+k*Math.PI/3;g.beginPath();g.moveTo(x+R*.35*Math.cos(a),ry+R*.35*Math.sin(a));g.lineTo(x+R*.92*Math.cos(a),ry+R*.92*Math.sin(a));g.strokeStyle=css('--line');g.lineWidth=1;g.stroke()}
+g.beginPath();g.arc(x,ry,17.5,0,7);g.fillStyle=card;g.fill();g.strokeStyle=ink;g.lineWidth=1.5;g.stroke()}
+/* brushes 12 */for(const [x,s] of [[xL,-1],[xR,1]]){const a=Math.PI/2+s*.75,bx=x+(R+2)*Math.cos(a),by=ry+(R+2)*Math.sin(a);g.strokeStyle=mut;g.lineWidth=1;for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(bx+k*2,by);g.lineTo(bx+k*2+s*6,by+8);g.stroke()}g.fillStyle=ink;g.fillRect(bx-8+s*6,by+7,16,3)}
+/* hopper 11 */g.strokeStyle=ink;g.lineWidth=2.2;g.beginPath();g.moveTo(cx-110,G.ht);g.lineTo(cx-14,G.hb);g.moveTo(cx+110,G.ht);g.lineTo(cx+14,G.hb);g.stroke();
+g.strokeStyle=mut;g.lineWidth=1.4;const gy=G.ht+26,gw=110-96*(26/(G.hb-G.ht));for(let x=cx-gw+6;x<cx+gw;x+=12){g.beginPath();g.moveTo(x,gy-4);g.lineTo(x,gy+4);g.stroke()}g.beginPath();g.moveTo(cx-gw,gy);g.lineTo(cx+gw,gy);g.stroke();
+/* chute to sieve */g.strokeStyle=mut;g.lineWidth=1.2;g.beginPath();g.moveTo(cx-70,ry+R+34);g.lineTo(cx-130,G.sv-8);g.moveTo(cx+70,ry+R+34);g.lineTo(cx+130,G.sv-8);g.stroke();
+/* sieves 15 */const tr=[[fmt(P.top,.5)+' mm elek',S?S.trays[0]:0,steel],[fmt(P.low,.25)+' mm elek',S?S.trays[1]:0,ink],['tava',S?S.trays[2]:0,css('--red')]];
+tr.forEach(([n,m,c],k)=>{const y=G.sv+k*42,shake=S&&S.running?Math.sin(S.t*30)*1.5:0;g.strokeStyle=ink;g.lineWidth=1.6;g.strokeRect(cx-130+shake,y,260,34);if(k<2){g.setLineDash([2,3]);g.beginPath();g.moveTo(cx-128+shake,y+33);g.lineTo(cx+128+shake,y+33);g.stroke();g.setLineDash([])}
+const h=Math.min(30,(S?m/S.feed:0)*30*1.6);g.fillStyle=c;g.globalAlpha=.85;g.fillRect(cx-128+shake,y+32-h,256,h);g.globalAlpha=1;g.fillStyle=mut;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(n,cx+136,y+17)});
+/* rods and fragments */if(S){for(const o of S.falling)drawItem(g,o);for(const o of S.sprites){g.fillStyle=o.c;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill()}}
+/* nip flash */if(S&&S.flash>0){g.globalAlpha=S.flash;g.fillStyle=css('--red');g.beginPath();g.arc(cx,ry,10,0,7);g.fill();g.globalAlpha=1}
+/* zoom inset */const zx=12,zy=G.ht-4,zw=104,zh=78;g.fillStyle=card;g.strokeStyle=ink;g.lineWidth=1;g.fillRect(zx,zy,zw,zh);g.strokeRect(zx,zy,zw,zh);const zs=6,zc=zx+zw/2,zyc=zy+zh/2+6;
+g.save();g.beginPath();g.rect(zx,zy,zw,zh);g.clip();g.fillStyle=steel;g.beginPath();g.arc(zc-(G.gapV/2)*zs-R*zs,zyc,R*zs,0,7);g.fill();g.beginPath();g.arc(zc+(G.gapV/2)*zs+R*zs,zyc,R*zs,0,7);g.fill();
+if(S&&S.cur){const d=S.cur.t==='rod'?S.cur.d:S.cur.x;g.fillStyle=css('--clay');g.beginPath();g.arc(zc,zyc-14,Math.min(30,d*zs/2),0,7);g.fill()}g.restore();
+g.fillStyle=ink;g.font='600 10.5px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('aralık '+f1(G.gapV)+' mm',zx+4,zy+3);
+/* labels */tag(g,1,xL-R*.6,ry-R*.6,xL-R*.6-6,ry-R-30);tag(g,2,xL,ry,xL-26,ry+R+12);tag(g,3,xL-38,ry+20,fx0+22,ry+R+8);tag(g,4,cx+60,ry+30,cx+60,ry+R+12);
+tag(g,5,fx1+4,ry,fx1-4,ry-R+4);tag(g,6,(sx0+sx1)/2,ry-10,(sx0+sx1)/2,ry-38);tag(g,11,cx+80,G.ht+28,cx+124,G.ht+8);tag(g,12,xR+R*.7,ry+R*.75,xR+R*.7+16,ry+R+14);
+tag(g,13,fx0+4,ry+R+60,fx0+24,ry+R+60);tag(g,14,fx1-34,G.hb-12,fx1-14,G.hb-30);tag(g,15,cx-130,G.sv+60,cx-148,G.sv+60)}
+function drawItem(g,o){g.save();g.translate(o.x,o.y);g.rotate(o.rot);const d=o.d,L=o.L;g.fillStyle=css('--clay');g.strokeStyle='#8a4a30';g.lineWidth=.8;g.beginPath();
+if(o.t==='rod'){g.moveTo(-L/2,-d/2);g.quadraticCurveTo(0,-d/2-o.bend,L/2,-d/2);g.arc(L/2,0,d/2,-Math.PI/2,Math.PI/2);g.quadraticCurveTo(0,d/2-o.bend,-L/2,d/2);g.arc(-L/2,0,d/2,Math.PI/2,Math.PI*1.5)}else{g.arc(0,0,d/2,0,7)}
+g.fill();g.stroke();g.restore()}
+function drawDrive(){const g=gD,W=cD.width;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,cD.height);const sc=W/440;g.setTransform(sc,0,0,sc,0,0);
+const ink=css('--ink'),steel=css('--steel'),mut=css('--mut'),line=css('--line'),card=css('--card');
+const c=S?S.crank:0,open=S?S.open:0,cd=P.D+gapOf(P,S?S.pass:1)+open,x1=170,y1=170,x2=x1+cd*.62,rw=63*1.5*.62,rp=18*1.5*.62,rg=152/2*.62;
+const pa=Math.PI*.62,px=x1+(rw+rp)*Math.cos(pa),py=y1+(rw+rp)*Math.sin(pa);
+/* frame */g.fillStyle=line;g.fillRect(20,y1-96,400,8);g.fillRect(20,y1-96,8,360);g.fillRect(412,y1-96,8,360);
+/* flywheel 10 */g.strokeStyle=mut;g.lineWidth=7;g.globalAlpha=.55;g.beginPath();g.arc(px,py,150*.62,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=1.5;for(let k=0;k<5;k++){const a=c+k*2*Math.PI/5;g.beginPath();g.moveTo(px,py);g.lineTo(px+93*Math.cos(a),py+93*Math.sin(a));g.stroke()}
+/* gears 7 & 8 */const wa=-c/P.i;gear(g,x1,y1,rw,63,wa,steel);gear(g,px,py,rp,18,c,css('--clay'));
+g.globalAlpha=.9;gear(g,x1,y1,rg,38,wa,css('--panel'));gear(g,x2,y1,rg,38,-wa+Math.PI/38,css('--panel'));g.globalAlpha=1;
+/* crank 9 */const al=Math.min(150,P.arm*.4),hx=px+al*Math.cos(c),hy=py+al*Math.sin(c);g.strokeStyle=ink;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(hx,hy);g.stroke();g.lineCap='butt';g.fillStyle=css('--red');g.beginPath();g.arc(hx,hy,8,0,7);g.fill();
+/* shafts */for(const [x,y] of [[x1,y1],[x2,y1],[px,py]]){g.beginPath();g.arc(x,y,6,0,7);g.fillStyle=ink;g.fill()}
+/* force gauge */const hF=S?S.hEma:0,mx=200;g.fillStyle=card;g.strokeStyle=ink;g.lineWidth=1;g.fillRect(250,440,170,62);g.strokeRect(250,440,170,62);g.fillStyle=ink;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Kol kuvveti (volanlı)',258,446);
+g.fillStyle=line;g.fillRect(258,466,154,12);g.fillStyle=hF>150?css('--red'):ink;g.fillRect(258,466,154*Math.min(1,hF/mx),12);g.fillStyle=mut;g.font='11px Inter,sans-serif';g.fillText(f0(hF)+' N  (ölçek 0–200 N)',258,483);
+g.fillStyle=mut;g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('oran '+fmt(P.i,.5)+':1 · kol '+P.arm+' mm',24,y1-84);
+/* labels */tag(g,7,x2+rg*.7,y1-rg*.7,x2+rg+14,y1-rg-14);tag(g,8,x1-rw*.7,y1-rw*.7,x1-rw-6,y1-rw-14);tag(g,9,hx,hy,hx+18,hy+18);tag(g,10,px-93*.7,py+93*.7,px-93-12,py+93+6);tag(g,2,x1,y1,x1-14,y1+rw+18)}
+function drawAll(){if(!cS.width)return;drawSide();drawDrive();if(S)stats()}
+
+/* simulation loop */
+let last=null;const gravity=420;
+function feedNext(){if(S.queue.length){const it=S.queue.shift();const G=geom();const o={...it,x:G.cx+(Math.random()-.5)*60,y:G.ht+6,vx:0,vy:0,rot:it.t==='rod'?(Math.random()<.5?1:-1)*(Math.PI/2-it.th*.6):0,bend:it.t==='rod'?(Math.random()-.5)*3:0,phase:'fall',item:it};if(it.t!=='rod'){o.d=it.x;o.L=it.x}S.falling.push(o);return true}return false}
+function tick(ts){if(!S||!S.running){last=null;return}if(last===null)last=ts;let dt=Math.min(.05,(ts-last)/1000)*(+$('spd').value);last=ts;
+const steps=Math.ceil(dt/.02);for(let k=0;k<steps;k++)advance(dt/steps);drawAll();if(S.running)requestAnimationFrame(tick)}
+function advance(dt){const G=geom();S.t+=dt;S.crank+=P.rpm/60*2*Math.PI*dt;S.flash=Math.max(0,(S.flash||0)-dt*4);S.open=Math.max(0,S.open-dt*6);
+S.hEma+=(0-S.hEma)*Math.min(1,dt*1.2);
+S.spawnT-=dt;if(S.spawnT<=0){if(feedNext())S.spawnT=1/P.rate;else S.spawnT=.2}
+for(const o of S.falling){if(o.phase==='fall'){o.vy+=gravity*dt;o.y+=o.vy*dt;const tx=G.cx;o.x+=(tx-o.x)*Math.min(1,dt*3);if(o.y>=G.ry-12-(o.d||5)/2){o.phase='nip';o.y=G.ry-12-(o.d||5)/2;o.vy=0;o.t0=.15+(o.t==='rod'?(o.L*Math.abs(Math.sin(o.item.th))/(P.rpm/P.i/60*Math.PI*P.D)):0)}}
+else if(o.phase==='nip'){if(!S.cur||S.cur===o.item){S.cur=o.item;o.t0-=dt;o.rot*=.9;if(o.t0<=0){resolve(o);o.dead=true;S.cur=null}}}}
+S.falling=S.falling.filter(o=>!o.dead);
+for(const p of S.sprites){p.vy+=gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>=p.ty){p.dead=true}}S.sprites=S.sprites.filter(p=>!p.dead);
+if(!S.queue.length&&!S.falling.length&&!S.sprites.length&&!S.cur){const om=S.next.reduce((a,o)=>a+o.m,0);
+if(om<.01*S.feed||S.pass>=6){S.loss+=0;S.running=false;S.done=true;S.msg=`Parti bitti: ${S.pass} geçiş, bant verimi %${f1(S.prod/S.feed*100)}. Üstte kalan ${f1(om)} g`+(S.slip?`, kavranamayan ${f1(S.slip)} g.`:'.');$('run').disabled=false;stats()}
+else{S.pass++;S.queue=binQ(S.next);S.next=[];S.trays[0]=0;S.msg=`${fmt(P.top,.5)} mm elekte kalan ${f1(om)} g tekrar huniye döküldü, ${S.pass}. geçiş ${f1(gapOf(P,S.pass))} mm aralıkla başladı.`}}}
+function resolve(o){const it=o.item,gp=gapOf(P,S.pass),c=S.e.crush(it,gp),G=geom();
+const toTray=(x,m)=>{let k;if(x>P.top){k=0;S.next.push({t:'g',x,m})}else if(x>=P.low){k=1;S.prod+=m}else{k=2;S.loss+=m;if(x<.5)S.dust+=m}S.trays[k]+=m;return k};
+const spr=(x,k)=>{if(S.sprites.length>160)return;S.sprites.push({x:G.cx+(Math.random()-.5)*16,y:G.ry+8,vx:(Math.random()-.5)*160,vy:40+Math.random()*60,r:Math.max(.8,x/2),c:k===0?css('--steel'):k===1?css('--clay'):css('--red'),ty:G.sv+k*42+20})};
+if(c.st==='slip'){S.slip+=it.m;S.msg=`Çubuk (Ø${f1(c.f)} mm) merdaneye kavranamadı, kaydı. Kavrama sınırı ${f1(nipMax(P,gp))} mm.`;return}
+if(c.st==='pass'){const k=toTray(c.f,it.m);spr(c.f,k);return}
+const h=handle(P,c.T);S.hEma=Math.max(S.hEma,h*.55);S.hPeak=Math.max(S.hPeak,h);S.crushN++;
+if(c.st==='spring'){S.springN++;S.open=c.open;const k=toTray(c.f,it.m);spr(c.f,k);S.msg=`Yay açıldı: ${f1(c.F/1000)} kN kuvvet ön yükü aştı, Ø${f1(c.f)} mm tane kırılmadan geçti.`;return}
+S.open=Math.max(S.open,c.open);S.flash=1;S.loss+=c.dust;S.dust+=c.dust;S.trays[2]+=c.dust;
+for(const [x,m] of c.fr){const k=toTray(x,m);spr(x,k)}
+if(c.open>0)S.msg=`Kuvvet ${f1(c.F/1000)} kN, yay ${f1(c.open)} mm açıldı.`;else S.msg=`${it.t==='rod'?'Çubuk Ø'+f1(it.d)+' × '+f0(it.L)+' mm':'Tane '+f1(it.x)+' mm'} kırıldı: ${f1(c.F/1000)} kN, ${c.fr.length} parça, kol tepe kuvveti ${f0(h)} N.`}
+$('run').onclick=()=>{if(!S||S.done)reset();S.running=true;$('run').disabled=true;S.msg='Kırma sürüyor…';requestAnimationFrame(tick)};
+$('pause').onclick=()=>{if(S){S.running=false;$('run').disabled=false;stats()}};
+$('rst').onclick=()=>{reset();$('run').disabled=false};
+$('lbl').onchange=drawAll;
+reset();fit();sweep();
+}
+</script>
+</body>
+</html>
