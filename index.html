@@ -33,7 +33,7 @@ header p{max-width:74ch;margin:12px 0 0;opacity:.9}
 <header>
 <div class="w">
 <h1>Merdaneli kırıcı simülatörü</h1>
-<p>Ekstrüderden çıkıp mikrodalgada kurutulmuş silindirik kil çubukları, elle çevrilen iki merdane arasından tek tek geçiyor. Her çubuğun çapı, boyu, açısı ve dayanımı farklı. Kırılan parçalar bant üst sınırı, alt sınırı ve tavaya ayrılıyor, üstte kalan tekrar kırılıyor. İlk geçiş geniş aralıkla, sonraki geçişler son aralıkla yapılıyor. Mekanizmanın her parçası numaralı.</p>
+<p>Ekstrüderden çıkıp mikrodalgada kurutulmuş gevrek çubuk numune, elle çevrilen iki merdane arasından tek tek geçiyor. Her çubuğun çapı, boyu, açısı ve dayanımı farklı. Kırılan parçalar boyuna göre ürün, tekrar kırılacak ve kayıp diye ayrılıyor, iri kalan tekrar kırılıyor. İlk geçiş geniş aralıkla, sonraki geçişler son aralıkla yapılıyor. Mekanizmanın her parçası numaralı.</p>
 <div id="find">Aralık taraması hesaplanıyor…</div>
 <div class="hs">Temsilî model: parametreler tipik değerlerdir, ilk deneme sonuçlarıyla kalibre edilmelidir.</div>
 </div>
@@ -66,7 +66,7 @@ header p{max-width:74ch;margin:12px 0 0;opacity:.9}
 <div class="top">
 <div>
 <div class="views">
-<div class="cv"><div class="t">Yan kesit: besleme, kırma, eleme</div><canvas id="cS" aria-label="Kırıcının yan kesiti"></canvas></div>
+<div class="cv"><div class="t">Kesit görünüş: besleme, kırma, toplama</div><canvas id="cS" aria-label="Kırıcının yan kesiti"></canvas></div>
 <div class="cv"><div class="t">Tahrik tarafı: dişliler, kol, volan</div><canvas id="cD" aria-label="Tahrik tarafı uç görünüşü"></canvas></div>
 </div>
 <div class="bar">
@@ -126,6 +126,23 @@ tr.cur td{font-weight:600;background:light-dark(#fff3f0,#2a1a18)}
 </section>
 
 <style>
+.kar{padding:0 0 28px}.kar p{max-width:74ch;margin:8px 0 0}
+.kr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;max-width:900px;margin:16px 0 12px;font-size:15px;font-weight:600}
+.kb{display:flex;height:34px;border-radius:4px;overflow:hidden;background:var(--line)}
+.kb i{display:flex;align-items:center;font-style:normal;white-space:nowrap}
+.kb .u{background:var(--ink);color:var(--bg);padding:0 10px}.kb .l{background:var(--red)}
+.kr span{color:light-dark(#c41c12,#ff7a6e);font-variant-numeric:tabular-nums}
+</style>
+<section class="kar">
+<div class="w">
+<h2>Çeneli kırıcıyla karşılaştırma</h2>
+<p>Aynı 500 g gevrek çubuk numune iki yöntemle hesaplandı, ikisi de kendi en iyi aralığında (merdaneli 2,2 mm, çeneli 2,5 mm). Koyu renkli kısım 0,5–2,5 mm arasında kalan ürün, kırmızı kısım 0,5 mm altına inen kayıp. Yukarıdaki ayarlar bu bölümü değiştirmez.</p>
+<div class="kr" id="kar"></div>
+<p>Çenelide tane çıkana kadar birkaç kez sıkıştığı için kayıp artıyor. Gerçek çenelide ürün ayarlanan aralıktan iri çıkabildiği için çenelinin sonucu iyimser olabilir. Bunlar hesap, ölçüm değil.</p>
+</div>
+</section>
+
+<style>
 .notes{padding:10px 0 46px}.notes li{margin:5px 0;max-width:82ch;font-size:15px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 </style>
@@ -139,7 +156,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <li>Yay: F yay ön yükünü aşarsa aralık (F−P<sub>0</sub>)/k kadar açılır. Açılan aralık tane boyunu geçerse tane kırılmadan geçer.</li>
 <li>Kırılan tanenin kütlesi 30 eşit paya bölünüyor. Her payın boyu B(r) = φ·r<sup>γ</sup> + (1−φ)·r<sup>4</sup> kütle dağılımından (tabakalı örnekleme ile), 1,12·s<sub>etkin</sub> referansına göre çekiliyor. Kütle korunuyor, 0,5 mm altı toz sayılıyor.</li>
 <li>Kol kuvveti: toplam merdane torku T = F·l<sub>c</sub>, kol torku T/(i·η), η = 0,9. Volan bu tepeleri yumuşatır. Grafikteki "ortalama" çubuk başına ortalama tepe kuvveti, "%95" çubukların %95'inin altında kaldığı tepe değeridir (volansız).</li>
-<li>İlk geçiş, "ilk geçiş aralığı" sıfırdan ve son aralıktan büyükse o aralıkla yapılıyor (ön kırma). Dar son aralıkta kalın çubuklar kavranamadığı için bu gerekli. Bir parti, üstte kalan %1'in altına inene kadar veya en fazla 6 geçiş kırılıyor. Ayrıntılı açıklama ve kullanım şablonu simülasyon raporunda.</li>
+<li>İlk geçiş, "ilk geçiş aralığı" sıfırdan ve son aralıktan büyükse o aralıkla yapılıyor (ön kırma). Dar son aralıkta kalın çubuklar kavranamadığı için bu gerekli. Bir parti, iri kalan %1'in altına inene kadar veya en fazla 6 geçiş kırılıyor.</li>
+<li>Çeneli karşılaştırması ayrı ve daha basit bir hesap: numune boy sınıflarına ayrılıyor, her geçişte kırılan pay B(r) dağılımıyla küçük sınıflara dağıtılıyor. Merdaneli için φ = 0,35 ve γ = 1,1, çeneli için φ = 0,40 ve γ = 1,0 alındı.</li>
 </ul>
 </details>
 </div>
@@ -148,7 +166,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <script>
 {
 const $=id=>document.getElementById(id);
-const PARTS=['Merdane (2)','Mil (2)','Rulman yatağı UCP 207 (4)','Kızak ve hareketli yatak taşıyıcısı','Aralık ayar cıvatası M16×1,5','Tabak yay paketi','Merdane dişli çifti 1:1','Redüktör dişli çifti 18/63','Kol','Volan','Huni ve koruma ızgarası','Fırça','Şase','Muhafaza ve toz emiş ağzı','Elek seti (5 / 2,5 mm / tava)'];
+const PARTS=['Merdane (2)','Mil (2)','Rulman yatağı UCP 207 (4)','Kızak ve hareketli yatak taşıyıcısı','Aralık ayar cıvatası M16×1,5','Tabak yay paketi','Merdane dişli çifti 1:1','Redüktör dişli çifti 18/63','Kol','Volan','Huni ve koruma ızgarası','Fırça','Şase','Muhafaza ve toz emiş ağzı','Toplama kabı'];
 $('parts').innerHTML=PARTS.map((p,i)=>`<li><b>${i+1}</b>${p}</li>`).join('');
 
 /* parameters */
@@ -228,11 +246,10 @@ function drawCharts(){if(!SW||!SW.pts)return;const pts=SW.pts,x0=pts[0].g,x1=pts
 {const sv=$('ch1'),W=sv.clientWidth,H=sv.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const a=axes(sv,W,H,40,16,24,38,x0,x1,0,100,'% (besleme kütlesine göre)','merdane aralığı (mm)');let o=a.o;
 o+=`<path d="M${pts.map(q=>a.X(q.g)+','+a.Y(q.ymax)).join('L')}L${pts.slice().reverse().map(q=>a.X(q.g)+','+a.Y(q.ymin)).join('L')}Z" fill="var(--ink)" opacity=".12"/>`;
 const ln=(k,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${pts.map(q=>a.X(q.g).toFixed(1)+','+a.Y(q[k]).toFixed(1)).join(' ')}"/>`;
-o+=ln('y','var(--ink)',2.6)+ln('loss','var(--red)',2)+ln('dust','#8a949c',2)+(pts.some(q=>q.slip>.1)?ln('slip','#c98a20',2):'');
-const best=pts.reduce((p,q)=>q.y>p.y?q:p);o+=`<circle cx="${a.X(best.g)}" cy="${a.Y(best.y)}" r="5" fill="var(--ink)"/><text x="${a.X(best.g)}" y="${a.Y(best.y)-10}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">en iyi ${f1(best.g)} mm</text>`;
-const cx=a.X(P.s);if(P.s>=x0&&P.s<=x1)o+=`<line x1="${cx}" x2="${cx}" y1="24" y2="${H-38}" stroke="var(--red)" stroke-dasharray="4 3"/>`;
+o+=ln('y','var(--ink)',2.6)+ln('loss','var(--red)',2)+(Math.abs(P.low-.5)<1e-6?'':ln('dust','#8a949c',2))+(pts.some(q=>q.slip>.1)?ln('slip','#c98a20',2):'');
+const cx=a.X(P.s);if(P.s>=x0&&P.s<=x1)o+=`<line x1="${cx}" x2="${cx}" y1="24" y2="${H-38}" stroke="var(--red)" stroke-dasharray="4 3"/>`;const best=pts.reduce((p,q)=>q.y>p.y?q:p);o+=`<circle cx="${a.X(best.g)}" cy="${a.Y(best.y)}" r="5" fill="var(--ink)"/><text x="${a.X(best.g)}" y="${a.Y(best.y)-10}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="4">en iyi ${f1(best.g)} mm</text>`;
 const lab=(k,c,n,first)=>{const q=first?pts[0]:pts[pts.length-1];return`<text x="${first?a.X(q.g)+4:a.X(q.g)-2}" y="${a.Y(q[k])-7}" text-anchor="${first?'start':'end'}" font-size="12.5" font-weight="600" fill="${c}" paint-order="stroke" stroke="var(--card)" stroke-width="3">${n}</text>`};
-o+=lab('y','var(--ink)','bant verimi')+lab('loss','var(--red)','kayıp <'+fmt(P.low,.25)+' mm')+lab('dust','#8a949c','toz <0,5 mm')+(pts.some(q=>q.slip>.1)?lab('slip','#c98a20','kavranamadı',1):'');sv.innerHTML=o}
+o+=lab('y','var(--ink)','bant verimi',1)+lab('loss','var(--red)','kayıp <'+fmt(P.low,.25)+' mm')+(Math.abs(P.low-.5)<1e-6?'':lab('dust','#8a949c','toz <0,5 mm'))+(pts.some(q=>q.slip>.1)?lab('slip','#c98a20','kavranamadı',1):'');sv.innerHTML=o}
 {const sv=$('ch2'),W=sv.clientWidth,H=sv.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const mx=Math.max(50,...pts.map(q=>q.f95))*1.15,ym=Math.ceil(mx/40)*40;const a=axes(sv,W,H,44,16,24,38,x0,x1,0,ym,'kol kuvveti (N)','merdane aralığı (mm)');let o=a.o;
 const ln=(k,c,w,da)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" ${da?'stroke-dasharray="6 4"':''} points="${pts.map(q=>a.X(q.g).toFixed(1)+','+a.Y(q[k]).toFixed(1)).join(' ')}"/>`;
 o+=ln('f95','var(--red)',2,1)+ln('fm','var(--ink)',2.6);const q=pts[pts.length-1],X1=a.X(q.g)-2;
@@ -264,6 +281,8 @@ function tag(g,n,x,y,tx,ty){if(!$('lbl').checked)return;g.strokeStyle=css('--mut
 function gear(g,cx,cy,r,z,a,fill){const m=2*r/z,ro=r+m,ri=r-1.25*m;g.beginPath();for(let k=0;k<z;k++){const b=a+k*2*Math.PI/z,h=Math.PI/z;const pts=[[ri,b-h*.55],[ro,b-h*.25],[ro,b+h*.25],[ri,b+h*.55]];pts.forEach(([rr,aa],j)=>{const x=cx+rr*Math.cos(aa),y=cy+rr*Math.sin(aa);k===0&&j===0?g.moveTo(x,y):g.lineTo(x,y)})}g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=css('--ink');g.lineWidth=1;g.stroke();g.beginPath();g.arc(cx,cy,Math.max(3,r*.18),0,7);g.fillStyle=css('--card');g.fill();g.stroke();
 g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+ri*.8*Math.cos(a),cy+ri*.8*Math.sin(a));g.stroke()}
 function geom(){const R=P.D/2,cx=220,ry=255,open=S?S.open:0,gs=gapOf(P,S?S.pass:1),gapV=gs+open,xL=cx-R-gs/2,xR=cx+R+gs/2+open*4;return{R,cx,ry,xL,xR,gapV,hb:ry-R-14,ht:ry-R-150,sv:ry+R+78}}
+const boxOf=G=>{const by=G.sv+16,hh=cS.width?cS.height/(cS.width/440):540;return{by,bh:Math.max(40,Math.min(100,hh-by-8))}};
+const boxTop=G=>{const B=boxOf(G),m=S?Math.min(1,(S.trays[0]+S.trays[1]+S.trays[2])/S.feed):0;return B.by+B.bh-4-m*(B.bh-18)};
 function drawSide(){const g=gS,W=cS.width,H=cS.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const sc=W/440;g.setTransform(sc,0,0,sc,0,0);
 const G=geom(),{R,cx,ry,xL,xR}=G,ink=css('--ink'),steel=css('--steel'),mut=css('--mut'),card=css('--card'),line=css('--line');
 const fx0=Math.max(8,cx-2*R-40),fx1=Math.min(432,cx+2*R+70);
@@ -279,10 +298,10 @@ g.beginPath();g.arc(x,ry,17.5,0,7);g.fillStyle=card;g.fill();g.strokeStyle=ink;g
 /* brushes 12 */for(const [x,s] of [[xL,-1],[xR,1]]){const a=Math.PI/2+s*.75,bx=x+(R+2)*Math.cos(a),by=ry+(R+2)*Math.sin(a);g.strokeStyle=mut;g.lineWidth=1;for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(bx+k*2,by);g.lineTo(bx+k*2+s*6,by+8);g.stroke()}g.fillStyle=ink;g.fillRect(bx-8+s*6,by+7,16,3)}
 /* hopper 11 */g.strokeStyle=ink;g.lineWidth=2.2;g.beginPath();g.moveTo(cx-110,G.ht);g.lineTo(cx-14,G.hb);g.moveTo(cx+110,G.ht);g.lineTo(cx+14,G.hb);g.stroke();
 g.strokeStyle=mut;g.lineWidth=1.4;const gy=G.ht+26,gw=110-96*(26/(G.hb-G.ht));for(let x=cx-gw+6;x<cx+gw;x+=12){g.beginPath();g.moveTo(x,gy-4);g.lineTo(x,gy+4);g.stroke()}g.beginPath();g.moveTo(cx-gw,gy);g.lineTo(cx+gw,gy);g.stroke();
-/* chute to sieve */g.strokeStyle=mut;g.lineWidth=1.2;g.beginPath();g.moveTo(cx-70,ry+R+34);g.lineTo(cx-130,G.sv-8);g.moveTo(cx+70,ry+R+34);g.lineTo(cx+130,G.sv-8);g.stroke();
-/* sieves 15 */const tr=[[fmt(P.top,.5)+' mm elek',S?S.trays[0]:0,steel],[fmt(P.low,.25)+' mm elek',S?S.trays[1]:0,ink],['tava',S?S.trays[2]:0,css('--red')]];
-tr.forEach(([n,m,c],k)=>{const y=G.sv+k*42,shake=S&&S.running?Math.sin(S.t*30)*1.5:0;g.strokeStyle=ink;g.lineWidth=1.6;g.strokeRect(cx-130+shake,y,260,34);if(k<2){g.setLineDash([2,3]);g.beginPath();g.moveTo(cx-128+shake,y+33);g.lineTo(cx+128+shake,y+33);g.stroke();g.setLineDash([])}
-const h=Math.min(30,(S?m/S.feed:0)*30*1.6);g.fillStyle=c;g.globalAlpha=.85;g.fillRect(cx-128+shake,y+32-h,256,h);g.globalAlpha=1;g.fillStyle=mut;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(n,cx+136,y+17)});
+/* chute to box */{const B=boxOf(G);g.strokeStyle=mut;g.lineWidth=1.2;g.beginPath();g.moveTo(cx-70,ry+R+34);g.lineTo(cx-122,B.by-4);g.moveTo(cx+70,ry+R+34);g.lineTo(cx+122,B.by-4);g.stroke();
+/* collecting box 15 */let yb=B.by+B.bh-1;for(const [m,c] of [[S?S.trays[2]:0,css('--red')],[S?S.trays[1]:0,ink],[S?S.trays[0]:0,steel]]){const h=(S?m/S.feed:0)*(B.bh-18);g.fillStyle=c;g.globalAlpha=.85;g.fillRect(cx-130,yb-h,260,h);g.globalAlpha=1;yb-=h}
+g.strokeStyle=ink;g.lineWidth=1.8;g.beginPath();g.moveTo(cx-130,B.by);g.lineTo(cx-130,B.by+B.bh);g.lineTo(cx+130,B.by+B.bh);g.lineTo(cx+130,B.by);g.stroke();
+g.fillStyle=mut;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('toplama kabı',cx,B.by+9)}
 /* rods and fragments */if(S){for(const o of S.falling)drawItem(g,o);for(const o of S.sprites){g.fillStyle=o.c;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill()}}
 /* nip flash */if(S&&S.flash>0){g.globalAlpha=S.flash;g.fillStyle=css('--red');g.beginPath();g.arc(cx,ry,10,0,7);g.fill();g.globalAlpha=1}
 /* zoom inset */const zx=12,zy=G.ht-4,zw=104,zh=78;g.fillStyle=card;g.strokeStyle=ink;g.lineWidth=1;g.fillRect(zx,zy,zw,zh);g.strokeRect(zx,zy,zw,zh);const zs=6,zc=zx+zw/2,zyc=zy+zh/2+6;
@@ -291,7 +310,7 @@ if(S&&S.cur){const d=S.cur.t==='rod'?S.cur.d:S.cur.x;g.fillStyle=css('--clay');g
 g.fillStyle=ink;g.font='600 10.5px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('aralık '+f1(G.gapV)+' mm',zx+4,zy+3);
 /* labels */tag(g,1,xL-R*.6,ry-R*.6,xL-R*.6-6,ry-R-30);tag(g,2,xL,ry,xL-26,ry+R+12);tag(g,3,xL-38,ry+20,fx0+22,ry+R+8);tag(g,4,cx+60,ry+30,cx+60,ry+R+12);
 tag(g,5,fx1+4,ry,fx1-4,ry-R+4);tag(g,6,(sx0+sx1)/2,ry-10,(sx0+sx1)/2,ry-38);tag(g,11,cx+80,G.ht+28,cx+124,G.ht+8);tag(g,12,xR+R*.7,ry+R*.75,xR+R*.7+16,ry+R+14);
-tag(g,13,fx0+4,ry+R+60,fx0+24,ry+R+60);tag(g,14,fx1-34,G.hb-12,fx1-14,G.hb-30);tag(g,15,cx-130,G.sv+60,cx-148,G.sv+60)}
+tag(g,13,fx0+4,ry+R+60,fx0+24,ry+R+60);tag(g,14,fx1-34,G.hb-12,fx1-14,G.hb-30);tag(g,15,cx-130,boxOf(G).by+50*boxOf(G).bh/100,cx-148,boxOf(G).by+50*boxOf(G).bh/100)}
 function drawItem(g,o){g.save();g.translate(o.x,o.y);g.rotate(o.rot);const d=o.d,L=o.L;g.fillStyle=css('--clay');g.strokeStyle='#8a4a30';g.lineWidth=.8;g.beginPath();
 if(o.t==='rod'){g.moveTo(-L/2,-d/2);g.quadraticCurveTo(0,-d/2-o.bend,L/2,-d/2);g.arc(L/2,0,d/2,-Math.PI/2,Math.PI/2);g.quadraticCurveTo(0,d/2-o.bend,-L/2,d/2);g.arc(-L/2,0,d/2,Math.PI/2,Math.PI*1.5)}else{g.arc(0,0,d/2,0,7)}
 g.fill();g.stroke();g.restore()}
@@ -307,7 +326,7 @@ g.globalAlpha=.9;gear(g,x1,y1,rg,38,wa,css('--panel'));gear(g,x2,y1,rg,38,-wa+Ma
 /* shafts */for(const [x,y] of [[x1,y1],[x2,y1],[px,py]]){g.beginPath();g.arc(x,y,6,0,7);g.fillStyle=ink;g.fill()}
 /* force gauge */const hF=S?S.hEma:0,mx=200;g.fillStyle=card;g.strokeStyle=ink;g.lineWidth=1;g.fillRect(250,440,170,62);g.strokeRect(250,440,170,62);g.fillStyle=ink;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Kol kuvveti (volanlı)',258,446);
 g.fillStyle=line;g.fillRect(258,466,154,12);g.fillStyle=hF>150?css('--red'):ink;g.fillRect(258,466,154*Math.min(1,hF/mx),12);g.fillStyle=mut;g.font='11px Inter,sans-serif';g.fillText(f0(hF)+' N  (ölçek 0–200 N)',258,483);
-g.fillStyle=mut;g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('oran '+fmt(P.i,.5)+':1 · kol '+P.arm+' mm',24,y1-84);
+g.fillStyle=mut;g.font='11px Inter,sans-serif';g.textAlign='right';g.fillText('oran '+fmt(P.i,.5)+':1 · kol '+P.arm+' mm',406,y1-84);
 /* labels */tag(g,7,x2+rg*.7,y1-rg*.7,x2+rg+14,y1-rg-14);tag(g,8,x1-rw*.7,y1-rw*.7,x1-rw-6,y1-rw-14);tag(g,9,hx,hy,hx+18,hy+18);tag(g,10,px-93*.7,py+93*.7,px-93-12,py+93+6);tag(g,2,x1,y1,x1-14,y1+rw+18)}
 function drawAll(){if(!cS.width)return;drawSide();drawDrive();if(S)stats()}
 
@@ -324,11 +343,11 @@ else if(o.phase==='nip'){if(!S.cur||S.cur===o.item){S.cur=o.item;o.t0-=dt;o.rot*
 S.falling=S.falling.filter(o=>!o.dead);
 for(const p of S.sprites){p.vy+=gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>=p.ty){p.dead=true}}S.sprites=S.sprites.filter(p=>!p.dead);
 if(!S.queue.length&&!S.falling.length&&!S.sprites.length&&!S.cur){const om=S.next.reduce((a,o)=>a+o.m,0);
-if(om<.01*S.feed||S.pass>=6){S.loss+=0;S.running=false;S.done=true;S.msg=`Parti bitti: ${S.pass} geçiş, bant verimi %${f1(S.prod/S.feed*100)}. Üstte kalan ${f1(om)} g`+(S.slip?`, kavranamayan ${f1(S.slip)} g.`:'.');$('run').disabled=false;stats()}
-else{S.pass++;S.queue=binQ(S.next);S.next=[];S.trays[0]=0;S.msg=`${fmt(P.top,.5)} mm elekte kalan ${f1(om)} g tekrar huniye döküldü, ${S.pass}. geçiş ${f1(gapOf(P,S.pass))} mm aralıkla başladı.`}}}
+if(om<.01*S.feed||S.pass>=6){S.loss+=0;S.running=false;S.done=true;S.msg=`Parti bitti: ${S.pass} geçiş, bant verimi %${f1(S.prod/S.feed*100)}. İri kalan ${f1(om)} g`+(S.slip?`, kavranamayan ${f1(S.slip)} g.`:'.');$('run').disabled=false;stats()}
+else{S.pass++;S.queue=binQ(S.next);S.next=[];S.trays[0]=0;S.msg=`${fmt(P.top,.5)} mm’den iri kalan ${f1(om)} g tekrar huniye döküldü, ${S.pass}. geçiş ${f1(gapOf(P,S.pass))} mm aralıkla başladı.`}}}
 function resolve(o){const it=o.item,gp=gapOf(P,S.pass),c=S.e.crush(it,gp),G=geom();
 const toTray=(x,m)=>{let k;if(x>P.top){k=0;S.next.push({t:'g',x,m})}else if(x>=P.low){k=1;S.prod+=m}else{k=2;S.loss+=m;if(x<.5)S.dust+=m}S.trays[k]+=m;return k};
-const spr=(x,k)=>{if(S.sprites.length>160)return;S.sprites.push({x:G.cx+(Math.random()-.5)*16,y:G.ry+8,vx:(Math.random()-.5)*160,vy:40+Math.random()*60,r:Math.max(.8,x/2),c:k===0?css('--steel'):k===1?css('--clay'):css('--red'),ty:G.sv+k*42+20})};
+const spr=(x,k)=>{if(S.sprites.length>160)return;S.sprites.push({x:G.cx+(Math.random()-.5)*16,y:G.ry+8,vx:(Math.random()-.5)*160,vy:40+Math.random()*60,r:Math.max(.8,x/2),c:k===0?css('--steel'):k===1?css('--clay'):css('--red'),ty:boxTop(G)})};
 if(c.st==='slip'){S.slip+=it.m;S.msg=`Çubuk (Ø${f1(c.f)} mm) merdaneye kavranamadı, kaydı. Kavrama sınırı ${f1(nipMax(P,gp))} mm.`;return}
 if(c.st==='pass'){const k=toTray(c.f,it.m);spr(c.f,k);return}
 const h=handle(P,c.T);S.hEma=Math.max(S.hEma,h*.55);S.hPeak=Math.max(S.hPeak,h);S.crushN++;
@@ -342,6 +361,40 @@ $('rst').onclick=()=>{reset();$('run').disabled=false};
 $('lbl').onchange=drawAll;
 reset();fit();sweep();
 }
+</script>
+<script>
+/* roll vs jaw comparison (size-class model, independent of the settings above) */
+(()=>{
+const U=[45,31.5,22.4,16,11.2,8,6.3,5,4,3.15,2.5,2,1.6,1.25,1,.8,.63,.5,.4,.315,.25,.125,.063],N=U.length;
+const X=U.map((u,i)=>i<N-1?Math.sqrt(u*U[i+1]):.04);
+const FEED=[0,0,0,0,125,200,175].concat(Array(N-7).fill(0)),TOT=500;let LOW=.5;
+
+const sum=a=>a.reduce((p,v)=>p+v,0);
+const Bf=(phi,g,b)=>r=>{r=Math.min(1,r);return phi*r**g+(1-phi)*r**b};
+const dist=(B,ref)=>U.map((u,i)=>B(u/ref)-(i<N-1?B(U[i+1]/ref):0));
+const BR=Bf(.35,1.1,4),BJ=Bf(.4,1,4);
+const D=150,CA=Math.cos(16.7*Math.PI/180);
+
+function rollPass(m,gs){let top=0;for(let i=0;i<N;i++)if(m[i]>.5){top=X[i];break}
+const g=Math.max(gs,top*CA-D*(1-CA)),n=Array(N).fill(0);
+for(let j=0;j<N;j++){const v=m[j];if(!v)continue;if(X[j]>g){dist(BR,Math.min(U[j],1.12*g)).forEach((f,i)=>n[i]+=v*f)}
+else{const s=Math.min(.06,.04*X[j]/g);n[j]+=v*(1-s);dist(BR,U[j]).forEach((f,i)=>n[i]+=v*s*f)}}
+return{m:n,g,k:1}}
+function jawPass(m,g){let c=m.slice(),o=Array(N).fill(0),k=0;const m0=sum(m);
+while(k<60&&sum(c)>.002*m0){const n=Array(N).fill(0);for(let j=0;j<N;j++){const v=c[j];if(!v)continue;const s=Math.min(1,.95/(1+Math.exp(-(X[j]-g)/(.08*g)))+(X[j]>.6*g?.05:0));n[j]+=v*(1-s);if(s)dist(BJ,U[j]).forEach((f,i)=>n[i]+=v*s*f)}
+for(let i=0;i<N;i++)if(X[i]<g){const d=n[i]*.7;o[i]+=d;n[i]-=d}c=n;k++}
+c.forEach((v,i)=>o[i]+=v);return{m:o,g,k}}
+
+function make(kind,gs,top){const s={m:FEED.slice(),prod:Array(N).fill(0),loss:Array(N).fill(0),n:0,t:0,k:0,g:null,done:false,
+step(){const r=kind==='r'?rollPass(s.m,gs):jawPass(s.m,gs);s.g=r.g;s.k+=r.k;s.n++;s.t+=50;s.m=Array(N).fill(0);
+r.m.forEach((v,i)=>{if(U[i]>top+1e-9)s.m[i]+=v;else if(U[i+1]>=LOW-1e-9)s.prod[i]+=v;else s.loss[i]+=v});
+if(sum(s.m)<1||s.n>=80)s.done=true},
+y(){return sum(s.prod)},l(){return sum(s.loss)},f(){return sum(s.loss.slice(U.indexOf(.5)))}};return s}
+
+const full=s=>{while(!s.done)s.step();return s};
+const n1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
+document.getElementById('kar').innerHTML=[['Merdaneli','r',2.2],['Çeneli','j',2.5]].map(([n,k,g])=>{const q=full(make(k,g,2.5)),y=q.y()/TOT*100,l=q.l()/TOT*100;return`<b>${n}</b><div class="kb"><i class="u" style="width:${y}%">%${n1(y)} ürün</i><i class="l" style="width:${l}%"></i></div><span>%${n1(l)} kayıp</span>`}).join('');
+})();
 </script>
 </body>
 </html>
